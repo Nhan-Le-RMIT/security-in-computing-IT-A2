@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Hello, {{ g.user.username }}</h1>
+<section class="card card-yellow">
+  <p class="label">Balance</p>
+  <p class="balance">{{ account.balance_cents|money }}</p>
+  <p>Account {{ account.account_number }}{% if account.is_frozen %} <span class="tag tag-red">FROZEN</span>{% endif %}</p>
+</section>
+<div class="grid">
+  <a class="card card-blue tile" href="{{ url_for('main.transfer') }}">Send money</a>
+  <a class="card card-pink tile" href="{{ url_for('main.history') }}">See history</a>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+# Both services run the same image; only MODE differs.
+# Ports are published on 127.0.0.1 only, so other machines cannot reach them.
+x-bank: &bank
+  build: .
+  image: brickwall-bank
+  cap_drop: [ALL]            # limits damage from the shell injection demo
+  cap_add: [NET_RAW]         # ping needs this one
+  security_opt: ["no-new-privileges:true"]
+  sysctls:
+    net.ipv4.ping_group_range: "0 2147483647"   # lets a non-root user ping
+
+services:
+  vulnerable:
+    <<: *bank
+    environment:
+      MODE: vulnerable
+    ports:
+      - "127.0.0.1:5000:5000"
+
+  secure:
+    <<: *bank
+    environment:
+      MODE: secure
+    ports:
+      - "127.0.0.1:5001:5000"
+
+  # Attacker page for the CSRF demo. Same image, no database, no cookies.
+  attacker:
+    build: .
+    image: brickwall-bank
+    command: ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "1", "attacker.app:app"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "127.0.0.1:5002:5000"
+
+  # Test suite: run with  docker compose run --rm tests
+  tests:
+    <<: *bank
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    image: brickwall-bank-tests
+    profiles: ["tests"]

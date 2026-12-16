@@ -1,0 +1,12 @@
+# Runs the test suite on Linux, where ping and the shell injection demo work.
+FROM python:3.13-slim
+RUN apt-get update && apt-get install -y --no-install-recommends iputils-ping \
+    && rm -rf /var/lib/apt/lists/*
+RUN useradd --create-home --uid 10001 appuser
+WORKDIR /srv
+COPY requirements.txt requirements-dev.txt ./
+RUN pip install --no-cache-dir -r requirements-dev.txt
+COPY . .
+RUN chown -R appuser /srv
+USER appuser
+CMD ["pytest", "-v"]

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf_field %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+<h1>Customers <span class="tag">ADMIN</span></h1>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>User</th><th>Role</th><th>Account</th><th class="num">Balance</th><th>Status</th><th class="num">Failed logins</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for c in customers %}
+      <tr>
+        <td>{{ c.username }}</td>
+        <td>{{ c.role }}</td>
+        <td>{{ c.account_number }}</td>
+        <td class="num">{{ c.balance_cents|money }}</td>
+        <td>{% if c.is_frozen %}<span class="tag tag-red">FROZEN</span>{% else %}<span class="tag tag-green">ACTIVE</span>{% endif %}</td>
+        <td class="num">{{ c.failed_attempts }}</td>
+        <td><div class="actions">
+          <form method="post" action="{{ url_for('main.admin_freeze', user_id=c.id) }}">
+            {{ csrf_field() }}
+            <input type="hidden" name="frozen" value="{{ 0 if c.is_frozen else 1 }}">
+            <button type="submit">{{ "Unfreeze" if c.is_frozen else "Freeze" }}</button>
+          </form>
+          <form method="post" action="{{ url_for('main.admin_unlock', user_id=c.id) }}">
+            {{ csrf_field() }}
+            <button type="submit" class="btn-plain">Unlock login</button>
+          </form>
+        </div></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

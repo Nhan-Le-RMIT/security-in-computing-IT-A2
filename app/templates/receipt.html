@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "macros.html" import show_note %}
+{% block title %}Receipt #{{ tx.id }}{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Receipt #{{ tx.id }}</h1>
+  <dl>
+    <dt>Date (UTC)</dt><dd>{{ tx.created_at }}</dd>
+    <dt>From</dt><dd>{{ tx.sender }} ({{ tx.sender_account }})</dd>
+    <dt>To</dt><dd>{{ tx.recipient }} ({{ tx.recipient_account }})</dd>
+    <dt>Amount</dt><dd class="balance">{{ tx.amount_cents|money }}</dd>
+    <dt>Note</dt><dd>{{ show_note(tx.note, mode) }}</dd>
+  </dl>
+  <a href="{{ url_for('main.history') }}">Back to history</a>
+</section>
+{% endblock %}

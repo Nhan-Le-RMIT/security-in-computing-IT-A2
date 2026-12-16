@@ -1,0 +1,40 @@
+{# Small reusable pieces #}
+
+{# Outputs nothing until CSRFProtect is switched on (secure mode, Phase 5) #}
+{% macro csrf_field() %}
+  {% if csrf_token is defined %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endif %}
+{% endmacro %}
+
+{# The only place a transfer note is printed #}
+{% macro show_note(note, mode) %}
+  {%- if mode == "vulnerable" -%}
+    {# VULNERABLE: stored XSS. |safe turns off escaping, so HTML in a note runs. #}
+    {{- note|safe -}}
+  {%- else -%}
+    {{- note -}}
+  {%- endif -%}
+{% endmacro %}
+
+{% macro transaction_table(transactions, mode) %}
+  {% if transactions %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Date (UTC)</th><th>From</th><th>To</th><th class="num">Amount</th><th>Note</th><th></th></tr></thead>
+      <tbody>
+        {% for tx in transactions %}
+        <tr>
+          <td>{{ tx.created_at }}</td>
+          <td>{{ tx.sender }}</td>
+          <td>{{ tx.recipient }}</td>
+          <td class="num">{{ tx.amount_cents|money }}</td>
+          <td class="note">{{ show_note(tx.note, mode) }}</td>
+          <td><a href="{{ url_for('main.receipt', tx_id=tx.id) }}">Receipt #{{ tx.id }}</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="card">No transactions found.</p>
+  {% endif %}
+{% endmacro %}

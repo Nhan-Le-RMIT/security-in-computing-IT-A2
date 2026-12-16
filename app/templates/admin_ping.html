@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf_field %}
+{% block title %}Partner ping{% endblock %}
+{% block content %}
+<h1>Partner bank ping <span class="tag">ADMIN</span></h1>
+<section class="card card-pink narrow">
+  <form method="post" class="stack">
+    {{ csrf_field() }}
+    <label>Server IP address <input name="target" value="{{ target }}" required></label>
+    <button type="submit">Ping</button>
+  </form>
+</section>
+{% if output %}<pre class="terminal">{{ output }}</pre>{% endif %}
+{% endblock %}

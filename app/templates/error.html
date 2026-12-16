@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block content %}
+<section class="card card-pink narrow">
+  <p class="balance">{{ code }}</p>
+  <h1>{{ message }}</h1>
+  <a href="{{ url_for('main.index') }}">Go to the start page</a>
+</section>
+{% endblock %}

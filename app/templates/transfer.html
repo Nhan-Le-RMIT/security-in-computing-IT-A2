@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf_field %}
+{% block title %}Transfer{% endblock %}
+{% block content %}
+<h1>Send money</h1>
+<section class="card card-blue narrow">
+  <p>From {{ account.account_number }}. Balance {{ account.balance_cents|money }}</p>
+  <form method="post" class="stack">
+    {{ csrf_field() }}
+    <label>To
+      <select name="recipient" required>
+        {% for r in recipients %}<option value="{{ r.account_number }}">{{ r.username }} ({{ r.account_number }})</option>{% endfor %}
+      </select>
+    </label>
+    {# Browser limits are a convenience only. Vulnerable mode leaves them out so the demos work. #}
+    <label>Amount (USD)
+      <input name="amount" type="number" step="0.01" {% if mode == "secure" %}min="0.01"{% endif %} required>
+    </label>
+    <label>Note
+      <textarea name="note" rows="3" {% if mode == "secure" %}maxlength="200"{% endif %}></textarea>
+    </label>
+    <button type="submit">Send</button>
+  </form>
+</section>
+{% endblock %}

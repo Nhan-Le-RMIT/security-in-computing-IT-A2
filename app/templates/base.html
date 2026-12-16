@@ -1,0 +1,42 @@
+{% from "macros.html" import csrf_field %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} - Brickwall Bank</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{{ mode }}">
+  <div class="mode-banner">
+    {{ mode|upper }} MODE{% if mode == "vulnerable" %} - deliberately unsafe, fake data only{% endif %}
+  </div>
+
+  <header class="topbar">
+    <span class="logo">BRICKWALL BANK</span>
+    {% if g.user %}
+    <nav>
+      {% set links = [("dashboard", "Dashboard"), ("transfer", "Transfer"), ("history", "History")] %}
+      {% if g.user.role == "admin" %}
+        {% set links = links + [("admin_customers", "Customers"), ("admin_ping", "Partner ping"), ("admin_log", "Security log")] %}
+      {% endif %}
+      {% for endpoint, label in links %}
+        <a href="{{ url_for('main.' ~ endpoint) }}"
+           {% if request.endpoint == 'main.' ~ endpoint %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <form method="post" action="{{ url_for('main.logout') }}">
+      {{ csrf_field() }}
+      <button type="submit" class="btn-plain">Log out {{ g.user.username }}</button>
+    </form>
+    {% endif %}
+  </header>
+
+  <main>
+    {% for message in get_flashed_messages() %}<p class="flash">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>Fictional bank. Made-up data. For security lessons only.</footer>
+</body>
+</html>
