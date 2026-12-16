@@ -5,11 +5,11 @@ Everything is fictional: fake bank, fake data, runs only on your own computer.
 
 One app, two modes, chosen by the `MODE` environment variable (default `secure`):
 
-| Service | Mode | Address |
-|---|---|---|
-| `vulnerable` | deliberately weak | http://127.0.0.1:5000 |
-| `secure` | all defenses on | http://127.0.0.1:5001 |
-| `attacker` | CSRF demo page, sets no cookies | http://127.0.0.1:5002 |
+| Service      | Mode                            | Address               |
+| ------------ | ------------------------------- | --------------------- |
+| `vulnerable` | deliberately weak               | http://127.0.0.1:5000 |
+| `secure`     | all defenses on                 | http://127.0.0.1:5001 |
+| `attacker`   | CSRF demo page, sets no cookies | http://127.0.0.1:5002 |
 
 Every page shows the current mode. Each mode has its own database and cookie name.
 Use `127.0.0.1`, not `localhost`, in the browser: mixing them changes how cookies and SameSite behave.
@@ -25,13 +25,13 @@ Demo accounts (fake): `alice / alice123`, `bob / bob123`, `charlie / charlie123`
 
 ## Attacks and defenses
 
-| Attack | Where | Vulnerable | Secure |
-|---|---|---|---|
-| SQL injection | Login, search | f-string queries | Parameterized queries |
-| Shell injection | Admin ping | `shell=True` | IP validation, argument list, timeout |
-| Stored XSS | Transfer note | `\|safe` | Auto-escaping, CSP header |
-| CSRF | Transfer form | No token | `CSRFProtect`, SameSite cookie |
-| IDOR | Transaction receipt | Any ID readable | Query limited to the user's accounts, else 404 |
+| Attack          | Where               | Vulnerable       | Secure                                         |
+| --------------- | ------------------- | ---------------- | ---------------------------------------------- |
+| SQL injection   | Login, search       | f-string queries | Parameterized queries                          |
+| Shell injection | Admin ping          | `shell=True`     | IP validation, argument list, timeout          |
+| Stored XSS      | Transfer note       | `\|safe`         | Auto-escaping, CSP header                      |
+| CSRF            | Transfer form       | No token         | `CSRFProtect`, SameSite cookie                 |
+| IDOR            | Transaction receipt | Any ID readable  | Query limited to the user's accounts, else 404 |
 
 Defense in depth in secure mode: input validation, security headers, ownership and admin role checks,
 atomic transfers that reject negative amounts and overdrafts (plus database triggers), HttpOnly
@@ -64,7 +64,7 @@ Inside Docker (all tests, including shell injection and ping):
 
     docker compose run --rm tests
 
-On Windows with Python 3.13 (two shell injection tests are skipped, because they need a Linux shell):
+On Windows with Python 3.15 (two shell injection tests are skipped, because they need a Linux shell):
 
     py -m venv .venv
     .venv\Scripts\activate
