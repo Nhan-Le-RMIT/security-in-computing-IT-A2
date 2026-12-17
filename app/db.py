@@ -1,7 +1,9 @@
 """SQLite connection, schema loading and fake seed data."""
+
 import sqlite3
 
-from flask import current_app, g
+from flask import current_app
+from flask import g
 
 # (username, password, role, account number, balance in cents). All fake.
 USERS = [
@@ -49,7 +51,9 @@ def init_db():
             db.executescript(f.read())
 
     security = current_app.extensions["security"]
-    for user_id, (username, password, role, number, balance) in enumerate(USERS, start=1):
+    for user_id, (username, password, role, number, balance) in enumerate(
+        USERS, start=1
+    ):
         db.execute(
             "INSERT INTO users (id, username, password_hash, role) VALUES (?, ?, ?, ?)",
             (user_id, username, security.hash_password(password), role),

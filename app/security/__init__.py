@@ -2,7 +2,9 @@
 
 vulnerable.py and secure.py expose the same function names.
 """
-from . import secure, vulnerable
+
+from . import secure
+from . import vulnerable
 
 
 def get_security(mode):

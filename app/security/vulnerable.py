@@ -1,4 +1,5 @@
 """Deliberately weak code. Never copy this into a real project."""
+
 import hashlib
 import subprocess
 
@@ -47,9 +48,15 @@ def transfer(db, sender_id, recipient_id, cents, note):
     # VULNERABLE: CSRF. No token proves the request came from our own form.
     # VULNERABLE: negative amounts and overdrafts are accepted.
     # VULNERABLE: not atomic. Each step is saved alone, so a crash can lose money.
-    db.execute("UPDATE accounts SET balance_cents = balance_cents - ? WHERE id = ?", (cents, sender_id))
+    db.execute(
+        "UPDATE accounts SET balance_cents = balance_cents - ? WHERE id = ?",
+        (cents, sender_id),
+    )
     db.commit()
-    db.execute("UPDATE accounts SET balance_cents = balance_cents + ? WHERE id = ?", (cents, recipient_id))
+    db.execute(
+        "UPDATE accounts SET balance_cents = balance_cents + ? WHERE id = ?",
+        (cents, recipient_id),
+    )
     db.commit()
     db.execute(
         "INSERT INTO transactions (sender_account_id, recipient_account_id, amount_cents, note)"
@@ -75,6 +82,7 @@ def ping(target):
 
 
 # ---- Defenses that do not exist in vulnerable mode (same names as secure.py) ----
+
 
 def is_locked_out(db, username):
     # VULNERABLE: no login attempt limit, so passwords can be guessed endlessly

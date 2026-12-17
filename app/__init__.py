@@ -1,10 +1,15 @@
 """Application factory."""
+
 import logging
 
-from flask import Flask, render_template, session
-from flask_wtf.csrf import CSRFError, CSRFProtect
+from flask import Flask
+from flask import render_template
+from flask import session
+from flask_wtf.csrf import CSRFError
+from flask_wtf.csrf import CSRFProtect
 
-from . import db, routes
+from . import db
+from . import routes
 from .config import load_config
 from .security import get_security
 
@@ -21,7 +26,9 @@ def create_app(mode=None, database=None):
     if database:
         app.config["DATABASE"] = database  # used by tests
 
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s %(name)s %(message)s"
+    )
     security = get_security(app.config["MODE"])
     app.extensions["security"] = security
     db.init_app(app)
@@ -36,12 +43,21 @@ def create_app(mode=None, database=None):
         def csrf_failed(_error):
             name = "anonymous"
             if session.get("user_id"):
-                row = db.get_db().execute("SELECT username FROM users WHERE id = ?",
-                                          (session["user_id"],)).fetchone()
+                row = (
+                    db.get_db()
+                    .execute(
+                        "SELECT username FROM users WHERE id = ?",
+                        (session["user_id"],),
+                    )
+                    .fetchone()
+                )
                 name = row["username"] if row else name
             security.log_event(db.get_db(), "csrf_blocked", name)
-            return render_template("error.html", code=400,
-                                   message="Blocked: missing or invalid CSRF token"), 400
+            return render_template(
+                "error.html",
+                code=400,
+                message="Blocked: missing or invalid CSRF token",
+            ), 400
 
     @app.context_processor
     def show_mode():

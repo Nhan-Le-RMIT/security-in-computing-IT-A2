@@ -1,4 +1,5 @@
 """SQL and input parsing shared by both modes. Nothing here uses raw user input."""
+
 from decimal import Decimal
 
 RECEIPT_QUERY = (
@@ -23,5 +24,5 @@ def to_cents(text):
         if cents != cents.to_integral_value() or abs(cents) > MAX_CENTS:
             return None
         return int(cents)
-    except (ArithmeticError, ValueError):
+    except ArithmeticError, ValueError:
         return None

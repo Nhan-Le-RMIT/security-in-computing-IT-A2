@@ -1,7 +1,8 @@
 """Settings that depend on the MODE environment variable."""
+
+from datetime import timedelta
 import os
 import secrets
-from datetime import timedelta
 
 MODES = ("vulnerable", "secure")
 
@@ -16,9 +17,13 @@ def load_config(mode=None):
     return {
         "MODE": mode,
         "SECRET_KEY": secrets.token_hex(32),  # new on each start
-        "DATABASE": os.path.join(os.environ.get("DATA_DIR", "/data"), f"bank_{mode}.db"),
+        "DATABASE": os.path.join(
+            os.environ.get("DATA_DIR", "/data"), f"bank_{mode}.db"
+        ),
         # Different names: browsers share cookies between ports on one host
-        "PERMANENT_SESSION_LIFETIME": timedelta(minutes=15),  # idle timeout, secure mode only
+        "PERMANENT_SESSION_LIFETIME": timedelta(
+            minutes=15
+        ),  # idle timeout, secure mode only
         "SESSION_COOKIE_NAME": f"session_{mode}",
         # VULNERABLE: in vulnerable mode JavaScript can read the session cookie
         "SESSION_COOKIE_HTTPONLY": secure,

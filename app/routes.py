@@ -1,8 +1,17 @@
 """Routes shared by both modes."""
+
 from functools import wraps
 
-from flask import (Blueprint, abort, current_app, flash, g, redirect,
-                   render_template, request, session, url_for)
+from flask import Blueprint
+from flask import abort
+from flask import current_app
+from flask import flash
+from flask import g
+from flask import redirect
+from flask import render_template
+from flask import request
+from flask import session
+from flask import url_for
 from werkzeug.exceptions import HTTPException
 
 from .db import get_db
@@ -24,7 +33,11 @@ def load_user():
     user_id = session.get("user_id")
     g.user = None
     if user_id is not None:
-        g.user = get_db().execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+        g.user = (
+            get_db()
+            .execute("SELECT * FROM users WHERE id = ?", (user_id,))
+            .fetchone()
+        )
 
 
 def login_required(view):
@@ -33,37 +46,46 @@ def login_required(view):
         if g.user is None:
             return redirect(url_for("main.login"))
         return view(*args, **kwargs)
+
     return wrapped
 
 
 def admin_required(view):
     """Both modes: only the admin role may open these pages."""
+
     @wraps(view)
     @login_required
     def wrapped(*args, **kwargs):
         if g.user["role"] != "admin":
             abort(403)
         return view(*args, **kwargs)
+
     return wrapped
 
 
 def current_account():
-    return get_db().execute(
-        "SELECT * FROM accounts WHERE user_id = ?", (g.user["id"],)
-    ).fetchone()
+    return (
+        get_db()
+        .execute("SELECT * FROM accounts WHERE user_id = ?", (g.user["id"],))
+        .fetchone()
+    )
 
 
 @bp.app_errorhandler(HTTPException)
 def http_error(error):
     if error.code == 403:
         security().log_event(get_db(), "access_denied", current_username())
-    return render_template("error.html", code=error.code, message=error.name), error.code
+    return render_template(
+        "error.html", code=error.code, message=error.name
+    ), error.code
 
 
 @bp.app_errorhandler(500)
 def server_error(_error):
     # No traceback or SQL error text is shown to the visitor
-    return render_template("error.html", code=500, message="Internal Server Error"), 500
+    return render_template(
+        "error.html", code=500, message="Internal Server Error"
+    ), 500
 
 
 @bp.route("/")
@@ -76,7 +98,9 @@ def login():
     if request.method == "POST":
         db, sec = get_db(), security()
         username = request.form.get("username", "")
-        if sec.is_locked_out(db, username):  # same message whether or not the user exists
+        if sec.is_locked_out(
+            db, username
+        ):  # same message whether or not the user exists
             sec.log_event(db, "login_blocked", username)
             flash("Too many failed attempts. Try again in a few minutes.")
             return render_template("login.html"), 429
@@ -118,29 +142,39 @@ def transfer():
         elif recipient is None or cents is None:
             error = "Enter a valid recipient and amount."
         else:
-            error = sec.validate_transfer(account["id"], recipient["id"], cents, note)
+            error = sec.validate_transfer(
+                account["id"], recipient["id"], cents, note
+            )
             if error is None:
-                error = sec.transfer(db, account["id"], recipient["id"], cents, note)
+                error = sec.transfer(
+                    db, account["id"], recipient["id"], cents, note
+                )
         if error:
             sec.log_event(db, "transfer_rejected", g.user["username"])
             flash(error)
         else:
             sec.log_event(db, "transfer_ok", g.user["username"])
             flash("Money sent.")
-            return redirect(url_for("main.history"))  # a refresh will not send twice
+            return redirect(
+                url_for("main.history")
+            )  # a refresh will not send twice
     recipients = db.execute(
         "SELECT u.username, a.account_number FROM accounts a"
         " JOIN users u ON u.id = a.user_id WHERE a.id != ? ORDER BY a.id",
         (account["id"],),
     ).fetchall()
-    return render_template("transfer.html", account=account, recipients=recipients)
+    return render_template(
+        "transfer.html", account=account, recipients=recipients
+    )
 
 
 @bp.route("/transactions")
 @login_required
 def history():
     term = request.args.get("q", "")
-    rows = security().search_transactions(get_db(), current_account()["id"], term)
+    rows = security().search_transactions(
+        get_db(), current_account()["id"], term
+    )
     return render_template("history.html", transactions=rows, q=term)
 
 
@@ -156,11 +190,15 @@ def receipt(tx_id):
 @bp.route("/admin/customers")
 @admin_required
 def admin_customers():
-    customers = get_db().execute(
-        "SELECT u.id, u.username, u.role, a.account_number, a.balance_cents, a.is_frozen,"
-        " (SELECT COUNT(*) FROM login_attempts l WHERE l.username = u.username) AS failed_attempts"
-        " FROM users u JOIN accounts a ON a.user_id = u.id ORDER BY u.id"
-    ).fetchall()  # password hashes are deliberately not selected
+    customers = (
+        get_db()
+        .execute(
+            "SELECT u.id, u.username, u.role, a.account_number, a.balance_cents, a.is_frozen,"
+            " (SELECT COUNT(*) FROM login_attempts l WHERE l.username = u.username) AS failed_attempts"
+            " FROM users u JOIN accounts a ON a.user_id = u.id ORDER BY u.id"
+        )
+        .fetchall()
+    )  # password hashes are deliberately not selected
     return render_template("admin_customers.html", customers=customers)
 
 
@@ -171,12 +209,18 @@ def admin_freeze(user_id):
     if frozen not in ("0", "1"):
         abort(400)
     db = get_db()
-    changed = db.execute("UPDATE accounts SET is_frozen = ? WHERE user_id = ?",
-                         (int(frozen), user_id)).rowcount
+    changed = db.execute(
+        "UPDATE accounts SET is_frozen = ? WHERE user_id = ?",
+        (int(frozen), user_id),
+    ).rowcount
     db.commit()
     if not changed:
         abort(404)
-    security().log_event(db, "account_frozen" if frozen == "1" else "account_unfrozen", current_username())
+    security().log_event(
+        db,
+        "account_frozen" if frozen == "1" else "account_unfrozen",
+        current_username(),
+    )
     flash("Account frozen." if frozen == "1" else "Account unfrozen.")
     return redirect(url_for("main.admin_customers"))
 
@@ -185,10 +229,14 @@ def admin_freeze(user_id):
 @admin_required
 def admin_unlock(user_id):
     db = get_db()
-    user = db.execute("SELECT username FROM users WHERE id = ?", (user_id,)).fetchone()
+    user = db.execute(
+        "SELECT username FROM users WHERE id = ?", (user_id,)
+    ).fetchone()
     if user is None:
         abort(404)
-    db.execute("DELETE FROM login_attempts WHERE username = ?", (user["username"],))
+    db.execute(
+        "DELETE FROM login_attempts WHERE username = ?", (user["username"],)
+    )
     db.commit()
     security().log_event(db, "login_unlocked", current_username())
     flash(f"Login unlocked for {user['username']}.")
@@ -209,7 +257,9 @@ def admin_ping():
 @bp.route("/admin/log")
 @admin_required
 def admin_log():
-    events = get_db().execute(
-        "SELECT * FROM security_events ORDER BY id DESC LIMIT 100"
-    ).fetchall()
+    events = (
+        get_db()
+        .execute("SELECT * FROM security_events ORDER BY id DESC LIMIT 100")
+        .fetchall()
+    )
     return render_template("admin_log.html", events=events)
