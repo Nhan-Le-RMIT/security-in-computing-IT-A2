@@ -224,6 +224,7 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Zip file
+# Custom
 *.zip
+DEMO.md
 
