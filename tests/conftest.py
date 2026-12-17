@@ -1,4 +1,5 @@
 """Shared helpers. Every test gets a fresh app and a fresh database."""
+
 import re
 import sqlite3
 
@@ -18,7 +19,9 @@ class Session:
         return self.client.get(url, **kw)
 
     def token(self, page):
-        match = re.search(r'name="csrf_token" value="([^"]+)"', self.client.get(page).text)
+        match = re.search(
+            r'name="csrf_token" value="([^"]+)"', self.client.get(page).text
+        )
         return match.group(1) if match else None
 
     def post(self, url, page=None, **data):
@@ -28,10 +31,14 @@ class Session:
         return self.client.post(url, data=data)
 
     def login(self, username, password=None):
-        return self.post("/login", username=username, password=password or username + "123")
+        return self.post(
+            "/login", username=username, password=password or username + "123"
+        )
 
     def send(self, to="BW-1002", amount="10", note="", **extra):
-        return self.post("/transfer", recipient=to, amount=amount, note=note, **extra)
+        return self.post(
+            "/transfer", recipient=to, amount=amount, note=note, **extra
+        )
 
 
 class Bank:
@@ -63,7 +70,12 @@ class Bank:
             db.close()
 
     def balances(self):
-        return [r[0] for r in self.query("SELECT balance_cents FROM accounts ORDER BY id")]
+        return [
+            r[0]
+            for r in self.query(
+                "SELECT balance_cents FROM accounts ORDER BY id"
+            )
+        ]
 
 
 @pytest.fixture

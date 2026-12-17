@@ -1,4 +1,5 @@
 """Each deliberate weakness must really exist. If one of these fails, the demo is broken."""
+
 import hashlib
 import os
 import shutil
@@ -7,9 +8,12 @@ import pytest
 
 linux_shell = pytest.mark.skipif(
     os.name == "nt" or shutil.which("ping") is None,
-    reason="needs a Linux shell and ping: run `docker compose run --rm tests`")
+    reason="needs a Linux shell and ping: run `docker compose run --rm tests`",
+)
 
-UNION = "x' UNION SELECT id, '-', username, role, 0, password_hash FROM users-- "
+UNION = (
+    "x' UNION SELECT id, '-', username, role, 0, password_hash FROM users-- "
+)
 
 
 def sha(text):
@@ -26,7 +30,11 @@ def test_sql_injection_login_error_breaks_query(vuln):
 
 
 def test_sql_injection_search_leaks_password_hashes(vuln):
-    page = vuln.session("alice").get("/transactions", query_string={"q": UNION}).text
+    page = (
+        vuln.session("alice")
+        .get("/transactions", query_string={"q": UNION})
+        .text
+    )
     assert sha("admin123") in page and sha("bob123") in page
 
 
@@ -49,7 +57,9 @@ def test_stored_xss_note_is_not_escaped(vuln):
 def test_csrf_transfer_accepted_without_token(vuln):
     before = vuln.balances()
     r = vuln.session("alice").client.post(
-        "/transfer", data={"recipient": "BW-1003", "amount": "100", "note": "forged"})
+        "/transfer",
+        data={"recipient": "BW-1003", "amount": "100", "note": "forged"},
+    )
     assert r.status_code == 302
     assert vuln.balances()[0] == before[0] - 10_000
 
@@ -66,24 +76,39 @@ def test_overdraft_allowed(vuln):
 
 
 def test_transfer_is_not_atomic(vuln):
-    vuln.run("CREATE TRIGGER boom BEFORE INSERT ON transactions "
-             "BEGIN SELECT RAISE(ABORT, 'boom'); END")
+    vuln.run(
+        "CREATE TRIGGER boom BEFORE INSERT ON transactions "
+        "BEGIN SELECT RAISE(ABORT, 'boom'); END"
+    )
     before = vuln.balances()
-    vuln.session("alice").send(amount="10")  # crashes after the balances changed
-    assert vuln.balances() != before          # money moved ...
-    assert vuln.query("SELECT COUNT(*) FROM transactions WHERE note = ''")[0][0] == 0  # ... no record
+    vuln.session("alice").send(
+        amount="10"
+    )  # crashes after the balances changed
+    assert vuln.balances() != before  # money moved ...
+    assert (
+        vuln.query("SELECT COUNT(*) FROM transactions WHERE note = ''")[0][0]
+        == 0
+    )  # ... no record
 
 
 @linux_shell
 def test_shell_injection_runs_extra_command(vuln):
-    out = vuln.session("admin").post("/admin/ping", target="127.0.0.1; echo INJECTED-$((6*7))").text
+    out = (
+        vuln.session("admin")
+        .post("/admin/ping", target="127.0.0.1; echo INJECTED-$((6*7))")
+        .text
+    )
     assert "INJECTED-42" in out.split("<pre")[-1]
 
 
 def test_no_security_headers_and_weak_cookie(vuln):
     r = vuln.session().login("alice")
     cookie = r.headers["Set-Cookie"]
-    assert "HttpOnly" not in cookie and "SameSite" not in cookie and "Expires" not in cookie
+    assert (
+        "HttpOnly" not in cookie
+        and "SameSite" not in cookie
+        and "Expires" not in cookie
+    )
     h = vuln.session("alice").get("/dashboard").headers
     assert "Content-Security-Policy" not in h and "X-Frame-Options" not in h
 

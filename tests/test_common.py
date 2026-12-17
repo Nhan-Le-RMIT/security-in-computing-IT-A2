@@ -1,4 +1,5 @@
 """Behaviour that must work the same in both modes."""
+
 import pytest
 
 PAGES = ["/dashboard", "/transfer", "/transactions", "/transactions/1"]
@@ -32,9 +33,20 @@ def test_separate_cookie_names_per_mode(bank):
 def test_customer_cannot_use_admin_pages(bank):
     s = bank.session("alice")
     assert [s.get(p).status_code for p in ADMIN_PAGES] == [403] * 3
-    assert s.post("/admin/customers/2/freeze", page="/dashboard", frozen="1").status_code == 403
-    assert s.post("/admin/customers/2/unlock", page="/dashboard").status_code == 403
-    assert s.post("/admin/ping", page="/dashboard", target="127.0.0.1").status_code == 403
+    assert (
+        s.post(
+            "/admin/customers/2/freeze", page="/dashboard", frozen="1"
+        ).status_code
+        == 403
+    )
+    assert (
+        s.post("/admin/customers/2/unlock", page="/dashboard").status_code
+        == 403
+    )
+    assert (
+        s.post("/admin/ping", page="/dashboard", target="127.0.0.1").status_code
+        == 403
+    )
 
 
 def test_admin_pages_open_for_admin(bank):
@@ -53,8 +65,12 @@ def test_valid_transfer_moves_money(bank):
 
 
 def test_sender_and_recipient_see_receipt(bank):
-    assert bank.session("alice").get("/transactions/1").status_code == 200  # sender
-    assert bank.session("bob").get("/transactions/1").status_code == 200    # recipient
+    assert (
+        bank.session("alice").get("/transactions/1").status_code == 200
+    )  # sender
+    assert (
+        bank.session("bob").get("/transactions/1").status_code == 200
+    )  # recipient
 
 
 def test_unknown_receipt_is_404(bank):
@@ -77,7 +93,9 @@ def test_frozen_account_cannot_send(bank):
     assert bank.balances() != before
 
 
-@pytest.mark.parametrize("amount", ["abc", "nan", "inf", "1e999999", "0.001", ""])
+@pytest.mark.parametrize(
+    "amount", ["abc", "nan", "inf", "1e999999", "0.001", ""]
+)
 def test_unparsable_amounts_rejected(bank, amount):
     before = bank.balances()
     bank.session("alice").send(amount=amount)
