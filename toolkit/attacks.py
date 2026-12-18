@@ -2,6 +2,7 @@
 
 Every attack module exposes NAME and run(mode) -> cli.Result.
 """
+
 import attack_csrf
 import attack_idor
 import attack_shell_injection
@@ -9,7 +10,13 @@ import attack_sqli
 import attack_xss
 from cli import TargetError
 
-ATTACKS = (attack_sqli, attack_shell_injection, attack_xss, attack_csrf, attack_idor)
+ATTACKS = (
+    attack_sqli,
+    attack_shell_injection,
+    attack_xss,
+    attack_csrf,
+    attack_idor,
+)
 
 
 def run_attack(module, mode):

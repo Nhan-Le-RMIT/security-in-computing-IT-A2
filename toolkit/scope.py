@@ -8,6 +8,7 @@ context wrapped by guard_browser_context(). Both refuse anything that is not:
 
 There is no flag, environment variable or argument that widens this list.
 """
+
 import re
 from types import MappingProxyType
 from urllib.parse import urlsplit
@@ -20,11 +21,18 @@ _HOST_NAMES = {"127.0.0.1", "localhost"}
 # The allow-list is a fixed constant, NOT derived from TARGETS, so changing a mapping
 # at runtime can never widen the scope. TARGETS itself is read-only.
 _DEMO_PORTS = frozenset({5000, 5001})
-TARGETS = MappingProxyType({"vulnerable": 5000, "secure": 5001})  # the only two apps
-ATTACKER_PAGE_PORT = 5002                         # CSRF demo page, opt-in only
+TARGETS = MappingProxyType(
+    {"vulnerable": 5000, "secure": 5001}
+)  # the only two apps
+ATTACKER_PAGE_PORT = 5002  # CSRF demo page, opt-in only
 
 # Fictional demo accounts of the fictional app. Nothing else can be used to log in.
-DEMO_USERS = {"alice": "alice123", "bob": "bob123", "charlie": "charlie123", "admin": "admin123"}
+DEMO_USERS = {
+    "alice": "alice123",
+    "bob": "bob123",
+    "charlie": "charlie123",
+    "admin": "admin123",
+}
 
 REQUEST_TIMEOUT = 10  # seconds
 
@@ -44,7 +52,10 @@ def check_url(url, allow_attacker_page=False):
     """Return the URL with the host normalised to 127.0.0.1, or raise ScopeError."""
     try:
         parts = urlsplit(url)
-        host, port = parts.hostname, parts.port  # .port raises ValueError if malformed
+        host, port = (
+            parts.hostname,
+            parts.port,
+        )  # .port raises ValueError if malformed
     except ValueError as error:
         raise ScopeError(f"unparseable URL refused: {url!r}") from error
     if parts.scheme != "http":
@@ -52,7 +63,9 @@ def check_url(url, allow_attacker_page=False):
     if parts.username is not None or parts.password is not None:
         raise ScopeError(f"credentials inside a URL are refused: {url!r}")
     if host not in _HOST_NAMES:
-        raise ScopeError(f"host {host!r} is outside the allowed scope (127.0.0.1 only)")
+        raise ScopeError(
+            f"host {host!r} is outside the allowed scope (127.0.0.1 only)"
+        )
     if port not in allowed_ports(allow_attacker_page):
         raise ScopeError(f"port {port!r} is not an allowed demo port")
     netloc = f"{HOST}:{port}"
@@ -62,14 +75,18 @@ def check_url(url, allow_attacker_page=False):
 def base_url(target, allow_attacker_page=False):
     """Base URL of a demo app, e.g. 'vulnerable' -> http://127.0.0.1:5000."""
     if target not in TARGETS:
-        raise ScopeError(f"unknown target {target!r}; expected one of {sorted(TARGETS)}")
+        raise ScopeError(
+            f"unknown target {target!r}; expected one of {sorted(TARGETS)}"
+        )
     return check_url(f"http://{HOST}:{TARGETS[target]}", allow_attacker_page)
 
 
 def demo_password(username):
     """Password of a hardcoded demo user. Arbitrary credentials are refused."""
     if username not in DEMO_USERS:
-        raise ScopeError(f"{username!r} is not one of the demo users {sorted(DEMO_USERS)}")
+        raise ScopeError(
+            f"{username!r} is not one of the demo users {sorted(DEMO_USERS)}"
+        )
     return DEMO_USERS[username]
 
 
@@ -83,7 +100,9 @@ class ScopedSession(requests.Session):
         self.proxies = {}
 
     def send(self, request, **kwargs):
-        request.url = check_url(request.url, self.allow_attacker_page)  # before any network I/O
+        request.url = check_url(
+            request.url, self.allow_attacker_page
+        )  # before any network I/O
         if kwargs.get("timeout") is None:
             kwargs["timeout"] = REQUEST_TIMEOUT
         return super().send(request, **kwargs)
@@ -106,7 +125,11 @@ def guard_browser_context(context, extra_ports=(), allow_attacker_page=False):
             return route.continue_()
         try:
             parts = urlsplit(url)
-            if parts.hostname in _HOST_NAMES and parts.port in extra and parts.scheme == "http":
+            if (
+                parts.hostname in _HOST_NAMES
+                and parts.port in extra
+                and parts.scheme == "http"
+            ):
                 return route.continue_()
             check_url(url, allow_attacker_page)
         except ScopeError:
@@ -119,7 +142,9 @@ def guard_browser_context(context, extra_ports=(), allow_attacker_page=False):
 def bind_loopback_only(host):
     """Listeners (the XSS cookie catcher) may bind to 127.0.0.1 only, never 0.0.0.0."""
     if host != HOST:
-        raise ScopeError(f"listeners may only bind to {HOST}, refused: {host!r}")
+        raise ScopeError(
+            f"listeners may only bind to {HOST}, refused: {host!r}"
+        )
     return host
 
 

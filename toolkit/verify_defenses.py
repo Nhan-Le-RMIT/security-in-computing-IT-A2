@@ -16,13 +16,21 @@ Exit code 0 = all five blocked by the expected defense, 1 = a defense failed,
 2 = refused by the scope guardrails, 3 = something could not run.
 There are no options: the target is fixed to the secure app.
 """
+
 import argparse
 import sys
 
 import attacks
-from cli import (BLOCKED, EXIT_MATCHED, EXIT_MISMATCH, EXIT_REFUSED, EXIT_UNREACHABLE, TargetError)
+from cli import BLOCKED
+from cli import EXIT_MATCHED
+from cli import EXIT_MISMATCH
+from cli import EXIT_REFUSED
+from cli import EXIT_UNREACHABLE
+from cli import TargetError
 from cli import preflight
-from scope import ScopeError, ScopedSession, TARGETS
+from scope import TARGETS
+from scope import ScopedSession
+from scope import ScopeError
 
 EXPECTED_MECHANISM = {
     "SQL injection": "parameterized query",
@@ -45,7 +53,9 @@ def judge(result):
 
 def verify():
     """Run everything and return the exit code."""
-    print(f"verify_defenses.py: scope is 127.0.0.1 only; testing the SECURE app on port {TARGETS['secure']}")
+    print(
+        f"verify_defenses.py: scope is 127.0.0.1 only; testing the SECURE app on port {TARGETS['secure']}"
+    )
     try:
         preflight(ScopedSession(), "secure")
     except TargetError as error:
@@ -58,7 +68,9 @@ def verify():
         result, problem = attacks.run_attack(module, "secure")
         if result is None:
             not_run += 1
-            print(f"\n[{number}/{len(modules)}] {module.NAME}: NOT RUN\n      reason: {problem}")
+            print(
+                f"\n[{number}/{len(modules)}] {module.NAME}: NOT RUN\n      reason: {problem}"
+            )
             continue
         ok, status = judge(result)
         passed, failed = passed + ok, failed + (not ok)
@@ -67,15 +79,20 @@ def verify():
         for line in result.evidence:
             print(f"      - {line}")
 
-    print(f"\nSUMMARY: {passed} of {len(modules)} attacks blocked by the expected defense"
-          + (f", {failed} FAILED" if failed else "") + (f", {not_run} NOT RUN" if not_run else ""))
+    print(
+        f"\nSUMMARY: {passed} of {len(modules)} attacks blocked by the expected defense"
+        + (f", {failed} FAILED" if failed else "")
+        + (f", {not_run} NOT RUN" if not_run else "")
+    )
     if failed:
         return EXIT_MISMATCH
     return EXIT_UNREACHABLE if not_run else EXIT_MATCHED
 
 
 def main():
-    argparse.ArgumentParser(prog="verify_defenses.py", description=__doc__.splitlines()[0]).parse_args()
+    argparse.ArgumentParser(
+        prog="verify_defenses.py", description=__doc__.splitlines()[0]
+    ).parse_args()
     try:
         return verify()
     except ScopeError as error:

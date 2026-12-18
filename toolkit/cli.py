@@ -13,15 +13,22 @@ Exit codes:
     2  refused by the scope guardrails, or bad arguments
     3  target not reachable, or not running in the expected mode
 """
+
 import argparse
+from dataclasses import dataclass
+from dataclasses import field
+from html import unescape
 import re
 import sys
-from html import unescape
-from dataclasses import dataclass, field
 
 import requests
 
-from scope import (MODE_BANNER, TARGETS, ScopeError, ScopedSession, base_url, demo_password)
+from scope import MODE_BANNER
+from scope import TARGETS
+from scope import ScopedSession
+from scope import ScopeError
+from scope import base_url
+from scope import demo_password
 
 EXIT_MATCHED, EXIT_MISMATCH, EXIT_REFUSED, EXIT_UNREACHABLE = 0, 1, 2, 3
 
@@ -35,11 +42,12 @@ class TargetError(Exception):
 @dataclass
 class Result:
     """What one attack found. Attack modules return this from run(target)."""
+
     attack: str
-    target: str                  # "vulnerable" or "secure"
+    target: str  # "vulnerable" or "secure"
     exploited: bool
     evidence: list = field(default_factory=list)  # short plain-text facts
-    defense: str = ""            # when blocked: which mechanism stopped it
+    defense: str = ""  # when blocked: which mechanism stopped it
 
     @property
     def label(self):
@@ -52,8 +60,12 @@ class Result:
 
 def build_parser(prog, description):
     parser = argparse.ArgumentParser(prog=prog, description=description)
-    parser.add_argument("--target", required=True, choices=sorted(TARGETS),
-                        help="vulnerable = port 5000, secure = port 5001")
+    parser.add_argument(
+        "--target",
+        required=True,
+        choices=sorted(TARGETS),
+        help="vulnerable = port 5000, secure = port 5001",
+    )
     return parser
 
 
@@ -63,12 +75,18 @@ def preflight(session, target):
     try:
         page = session.get(url)
     except requests.RequestException as error:
-        raise TargetError(f"cannot reach {url}. Is `docker compose up` running? ({error})") from error
+        raise TargetError(
+            f"cannot reach {url}. Is `docker compose up` running? ({error})"
+        ) from error
     match = MODE_BANNER.search(page.text)
     if page.status_code != 200 or not match:
-        raise TargetError(f"{url} does not look like the demo bank (status {page.status_code})")
+        raise TargetError(
+            f"{url} does not look like the demo bank (status {page.status_code})"
+        )
     if match.group(1).lower() != target:
-        raise TargetError(f"port for '{target}' is running in {match.group(1).lower()} mode")
+        raise TargetError(
+            f"port for '{target}' is running in {match.group(1).lower()} mode"
+        )
 
 
 def csrf_token(html):
@@ -91,7 +109,13 @@ def form_post(session, mode, path, page=None, **data):
 
 def demo_login(session, mode, username):
     """Log in as one of the hardcoded demo users. Returns True on success."""
-    reply = form_post(session, mode, "/login", username=username, password=demo_password(username))
+    reply = form_post(
+        session,
+        mode,
+        "/login",
+        username=username,
+        password=demo_password(username),
+    )
     return reply.status_code == 302
 
 
@@ -113,7 +137,9 @@ def print_result(result):
 def run_cli(prog, description, run):
     """Standard main() for an attack script. `run(target)` must return a Result."""
     args = build_parser(prog, description).parse_args()
-    print(f"{prog}: scope is 127.0.0.1 only, demo ports 5000 and 5001 (plus 5002 for the CSRF page)")
+    print(
+        f"{prog}: scope is 127.0.0.1 only, demo ports 5000 and 5001 (plus 5002 for the CSRF page)"
+    )
     try:
         result = run(args.target)
     except ScopeError as error:
@@ -124,7 +150,9 @@ def run_cli(prog, description, run):
         return EXIT_UNREACHABLE
     print_result(result)
     expected = EXPLOITED if args.target == "vulnerable" else BLOCKED
-    print(f"EXPECTED on {args.target}: {expected} -> {'as expected' if result.matches_lesson else 'UNEXPECTED'}")
+    print(
+        f"EXPECTED on {args.target}: {expected} -> {'as expected' if result.matches_lesson else 'UNEXPECTED'}"
+    )
     return EXIT_MATCHED if result.matches_lesson else EXIT_MISMATCH
 
 

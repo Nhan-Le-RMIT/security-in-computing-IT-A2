@@ -11,7 +11,14 @@ Defense (secure, :5001): input must be a plain IPv4 address (ipaddress module), 
 
 Runs as the hardcoded demo admin. The injected command only prints a text marker.
 """
-from cli import Result, TargetError, demo_login, form_post, main_guard, preflight, pre_text
+
+from cli import Result
+from cli import TargetError
+from cli import demo_login
+from cli import form_post
+from cli import main_guard
+from cli import pre_text
+from cli import preflight
 from scope import ScopedSession
 
 NAME = "Shell injection"
@@ -23,23 +30,46 @@ def run(mode):
     preflight(ScopedSession(), mode)
     session = ScopedSession()
     if not demo_login(session, mode, "admin"):
-        raise TargetError("cannot log in as demo user admin; restart the containers to reset the data")
+        raise TargetError(
+            "cannot log in as demo user admin; restart the containers to reset the data"
+        )
 
-    control = pre_text(form_post(session, mode, "/admin/ping", page="/admin/ping", target="127.0.0.1").text)
-    reply = form_post(session, mode, "/admin/ping", page="/admin/ping", target=PAYLOAD)
+    control = pre_text(
+        form_post(
+            session, mode, "/admin/ping", page="/admin/ping", target="127.0.0.1"
+        ).text
+    )
+    reply = form_post(
+        session, mode, "/admin/ping", page="/admin/ping", target=PAYLOAD
+    )
     output = pre_text(reply.text)
 
-    evidence = [f"control ping of 127.0.0.1 was accepted: {'Rejected' not in control}"]
+    evidence = [
+        f"control ping of 127.0.0.1 was accepted: {'Rejected' not in control}"
+    ]
     if MARKER_OUTPUT in output:
-        evidence.append(f"injected command ran: output contains {MARKER_OUTPUT!r}")
+        evidence.append(
+            f"injected command ran: output contains {MARKER_OUTPUT!r}"
+        )
         return Result(NAME, mode, True, evidence)
     if "Rejected" in output:
         evidence.append(f"payload {PAYLOAD!r} was rejected: {output.strip()!r}")
-        return Result(NAME, mode, False, evidence,
-                      "blocked by IP validation (input is not a plain IPv4 address, no command was built)")
+        return Result(
+            NAME,
+            mode,
+            False,
+            evidence,
+            "blocked by IP validation (input is not a plain IPv4 address, no command was built)",
+        )
     evidence.append(f"marker not found in output (HTTP {reply.status_code})")
-    return Result(NAME, mode, False, evidence, "blocked, but the reason is not recognised")
+    return Result(
+        NAME, mode, False, evidence, "blocked, but the reason is not recognised"
+    )
 
 
 if __name__ == "__main__":
-    main_guard("attack_shell_injection.py", "Shell injection demo (admin partner ping)", run)
+    main_guard(
+        "attack_shell_injection.py",
+        "Shell injection demo (admin partner ping)",
+        run,
+    )
