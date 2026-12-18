@@ -41,7 +41,6 @@ salted password hashes, non-root container.
 Admin tools: partner ping, customer overview, freeze/unfreeze, unlock login, security log.
 
 Every deliberate weakness is marked `# VULNERABLE:` (Windows: `findstr /s /n "VULNERABLE:" app\*.py app\templates\*.html`).
-The demo steps and payloads are in [DEMO.md](DEMO.md).
 
 ## Where the code is
 
