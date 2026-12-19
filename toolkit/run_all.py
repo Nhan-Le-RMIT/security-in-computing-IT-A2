@@ -60,7 +60,7 @@ def run_everything():
         "\n"
         + format_table(["Attack"] + [f"{m}:{TARGETS[m]}" for m in MODES], rows)
     )
-    print("\nLesson: EXPLOITED on vulnerable, BLOCKED on secure.")
+    print()
     for text in unexpected:
         print(f"UNEXPECTED: {text}")
     for text in not_run:
