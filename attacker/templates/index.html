@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prize Portal (attacker demo)</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="attacker">
+  <div class="mode-banner">ATTACKER PAGE - port 5002 - sets no cookies - fictional demo</div>
+  <header class="topbar"><span class="logo">MEGA PRIZE PORTAL</span></header>
+  <main>
+    <section class="card card-yellow">
+      <h1>You won $500!</h1>
+      <p>Log in to Brickwall Bank first, in the same browser, then click a button.
+        Each button sends a hidden transfer form to one bank.</p>
+      <div class="attack-forms">
+        {% for t in targets %}
+        <form method="post" action="{{ t.url }}" target="_blank">
+          {% for name, value in payload.items() %}
+          <input type="hidden" name="{{ name }}" value="{{ value }}">
+          {% endfor %}
+          <button type="submit">Claim prize ({{ t.mode }} bank)</button>
+        </form>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="card card-blue">
+      <h2>What the hidden form contains</h2>
+      <pre class="code">&lt;form method="post" action="http://127.0.0.1:5000/transfer"&gt;
+{%- for name, value in payload.items() %}
+  &lt;input type="hidden" name="{{ name }}" value="{{ value }}"&gt;
+{%- endfor %}
+&lt;/form&gt;
+&lt;!-- No csrf_token field: the attacker cannot read the bank's page to copy one --&gt;</pre>
+    </section>
+
+    <section class="card">
+      <h2>Expected result</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Bank</th>
+              <th>Result</th>
+              <th>Why</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>vulnerable (5000)</td>
+              <td>$100 moves to charlie (BW-1003)</td>
+              <td>The form has no secret, so the bank trusts the cookie alone</td>
+            </tr>
+            <tr>
+              <td>secure (5001)</td>
+              <td>Error 400, no money moves</td>
+              <td>The bank requires a CSRF token that only its own pages contain</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card card-pink">
+      <h2>Why the token blocks this, not SameSite</h2>
+      <p>SameSite compares <strong>sites</strong>, not origins. A site is the scheme plus the domain, and
+        <strong>the port is ignored</strong>. <code>127.0.0.1:5002</code> and <code>127.0.0.1:5000</code>
+        are the same site, so the browser counts this request as same-site and sends the cookie, even
+        with <code>SameSite=Lax</code> in secure mode.
+      </p>
+      <p>The secure bank's log proves it: the blocked request is logged under the victim's own username,
+        because the session cookie did arrive. Only the missing token stopped the transfer.</p>
+      <p>With a real attacker domain (a different site), <code>SameSite=Lax</code> would also drop the
+        cookie on this cross-site POST. That is a useful second layer, but it is not what protects
+        this demo, and a token still protects against same-site attackers, such as a hostile page on a
+        sibling subdomain.</p>
+    </section>
+  </main>
+  <footer>Fictional attacker page for a security lesson. Run it only on your own computer.</footer>
+</body>
+
+</html>

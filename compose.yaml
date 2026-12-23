@@ -1,0 +1,135 @@
+# Vaultline: vulnerable and secure builds side by side from one image.
+#   vulnerable -> http://127.0.0.1:5001
+#   secure     -> http://127.0.0.1:5002
+#   attacker   -> http://127.0.0.1:5003  (CSRF demo site, targets the vulnerable build)
+# Ports are bound to localhost only. Do not publish this stack on a public interface.
+#
+# Networks:
+#   edge    - default bridge; app containers + attacker, so ports can be published.
+#   backend - internal (no route to the internet); bank containers + mock internal/partner hosts.
+# The diagnostic page can therefore ping core-ledger, card-gateway, partner-bank-a and
+# partner-bank-b, and nothing outside the stack. The attacker site is NOT on backend:
+# it has no network path to the bank containers or the mock hosts — the CSRF only works
+# because the VICTIM'S BROWSER (not this container) sends the cross-site request.
+
+x-vaultline: &vaultline
+  build: .
+  image: vaultline:dev
+  restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  # Lets the unprivileged user send ICMP echo without any extra capability.
+  sysctls:
+    net.ipv4.ping_group_range: "0 2147483647"
+  networks:
+    - edge
+    - backend
+  environment: &env
+    CURRENCY: ${CURRENCY:-USD}
+    SECRET_KEY: ${SECRET_KEY:-dev-only-change-me}
+    DATABASE_DIR: /data
+
+x-mock-host: &mock-host
+  image: nginxinc/nginx-unprivileged:stable-alpine
+  restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  networks:
+    - backend
+
+services:
+  vaultline-vulnerable:
+    <<: *vaultline
+    container_name: vaultline-vulnerable
+    ports:
+      - "127.0.0.1:5000:5000"
+    environment:
+      <<: *env
+      VAULTLINE_MODE: vulnerable
+      DATABASE_PATH: /data/vaultline_vulnerable.db
+    volumes:
+      - vulnerable_data:/data
+    depends_on:
+      - core-ledger
+      - card-gateway
+      - partner-bank-a
+      - partner-bank-b
+
+  vaultline-secure:
+    <<: *vaultline
+    container_name: vaultline-secure
+    ports:
+      - "127.0.0.1:5001:5000"
+    environment:
+      <<: *env
+      VAULTLINE_MODE: secure
+      DATABASE_PATH: /data/vaultline_secure.db
+    volumes:
+      - secure_data:/data
+    depends_on:
+      - core-ledger
+      - card-gateway
+      - partner-bank-a
+      - partner-bank-b
+
+  vaultline-attacker:
+    build: ./attacker
+    image: vaultline-attacker:dev
+    container_name: vaultline-attacker
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - edge
+    ports:
+      - "127.0.0.1:5002:5000"
+    environment:
+      # Must be the HOST-published URL: the victim's browser makes this
+      # request, not this container, so a Docker-internal hostname won't work.
+      TARGET_URL: ${CSRF_TARGET_URL:-http://127.0.0.1:5000/transfer}
+      TO_ACCOUNT: ${CSRF_TO_ACCOUNT:-VL-10000002}
+      AMOUNT: ${CSRF_AMOUNT:-500}
+      MEMO: ${CSRF_MEMO:-Reward claim}
+      DATABASE_PATH: /data/vaultline_attacker.db
+
+  # Mock internal components and partner banks: static nginx pages, ping targets only.
+  core-ledger:
+    <<: *mock-host
+    container_name: core-ledger
+    hostname: core-ledger
+  card-gateway:
+    <<: *mock-host
+    container_name: card-gateway
+    hostname: card-gateway
+  partner-bank-a:
+    <<: *mock-host
+    container_name: partner-bank-a
+    hostname: partner-bank-a
+  partner-bank-b:
+    <<: *mock-host
+    container_name: partner-bank-b
+    hostname: partner-bank-b
+
+networks:
+  edge:
+  backend:
+    internal: true
+
+volumes:
+  vulnerable_data:
+  secure_data:

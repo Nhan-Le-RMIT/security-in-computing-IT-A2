@@ -1,0 +1,31 @@
+{% extends 'common/base.html' %}
+{% from 'common/_macros.html' import csrf_field with context %}
+
+{% block title %}Log in{% endblock %}
+
+{% block content %}
+<div class="login-wrap">
+  <div class="card lilac">
+    <h1>Welcome back.</h1>
+    <p>Sign in to your Vaultline account.</p>
+  </div>
+
+  <div class="card">
+    {% if error %}<div class="alert error" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" action="{{ url_for('auth.login') }}" autocomplete="off">
+      {{ csrf_field() }}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <div class="field">
+        <label for="username">Email or username</label>
+        <input id="username" name="username" type="text" required autofocus>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" required>
+      </div>
+      <button class="btn" type="submit">Log in</button>
+    </form>
+  </div>
+
+</div>
+{% endblock %}

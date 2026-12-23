@@ -1,0 +1,11 @@
+{% extends 'common/base.html' %}
+{% block title %}{{ code }}{% endblock %}
+
+{% block content %}
+<div class="card rose">
+  <span class="label">Error</span>
+  <h1>{{ code }}</h1>
+  <p>{{ message }}</p>
+  <a class="btn ghost" href="{{ url_for('customer.dashboard') }}">Go home</a>
+</div>
+{% endblock %}

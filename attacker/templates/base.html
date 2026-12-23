@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}Vaultline Rewards{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/vaultline.css') }}" />
+</head>
+
+<body>
+  <div class="mode-banner" style="background: var(--rose)">
+    CSRF demo site · not part of Vaultline Bank · training use only
+  </div>
+
+  <header class="site-header">
+    <span class="logo" style="background: var(--rose)">PRIZE CLAIM</span>
+  </header>
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer class="site-footer">
+    <span>This page exists to demonstrate a CSRF attack against Vaultline's
+      vulnerable build.</span>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/vaultline.js') }}" defer></script>
+</body>
+
+</html>

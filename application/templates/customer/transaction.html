@@ -1,0 +1,27 @@
+{% extends 'common/base.html' %} {% from 'common/_macros.html' import money, badge, user_text
+with context %} {% block title %}Transaction #{{ tx.id }}{% endblock %} {% block content %}
+<div class="hero">
+  <div>
+    <span class="label">Transaction detail</span>
+    <h1>Transaction <span class="mono">#{{ tx.id }}</span></h1>
+  </div>
+  <a class="btn ghost" href="{{ url_for('customer.transactions') }}">← Back</a>
+</div>
+
+<div class="card">
+  <dl class="kv">
+    <dt>Status</dt>
+    <dd>{{ badge(tx.status) }}</dd>
+    <dt>Date</dt>
+    <dd class="mono">{{ tx.created_at }}</dd>
+    <dt>From</dt>
+    <dd class="mono">{{ tx.from_account }}</dd>
+    <dt>To</dt>
+    <dd class="mono">{{ tx.to_account }}</dd>
+    <dt>Amount</dt>
+    <dd><span class="stat">{{ money(tx.amount) }}</span></dd>
+    <dt>Memo</dt>
+    <dd>{{ user_text(tx.memo) }}</dd>
+  </dl>
+</div>
+{% endblock %}

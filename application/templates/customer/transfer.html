@@ -1,0 +1,52 @@
+{% extends 'common/base.html' %}
+{% from 'common/_macros.html' import money, badge, csrf_field with context %}
+{% block title %}Transfer{% endblock %}
+{% block content %}
+<div class="hero">
+  <div>
+    <span class="label">Move money</span>
+    <h1>Transfer funds</h1>
+  </div>
+</div>
+
+<div class="grid cols-2">
+  <div class="card">
+    {% if error %}<div class="alert error" role="alert">{{ error }}</div>{% endif %}
+    {% if success %}<div class="alert success" role="status">{{ success }}</div>{% endif %}
+
+    <form method="post" action="{{ url_for('customer.transfer') }}">
+      {{ csrf_field() }}
+      <div class="field">
+        <label for="from_account">From account</label>
+        <input id="from_account" name="from_account" type="text" value="{{ account.account_number}}" readonly>
+      </div>
+      <div class="field">
+        <label for="to_account">To account number</label>
+        <select id="recipient" name="recipient" required>
+          <option value="" disabled selected>Select a recipient...</option>
+          {% for r in recipients %}
+          <option value="{{ r.account_number }}">{{ r.username }} ({{ r.account_number }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="amount">Amount (VND)</label>
+        <input id="amount" name="amount" type="number" min="1000" step="1" required value="{{ form.amount if form }}"
+          data-amount-preview-source>
+        <div class="hint">Preview: <strong data-amount-preview data-symbol="₫">-</strong></div>
+      </div>
+      <div class="field">
+        <label for="memo">Memo</label>
+        <textarea id="memo" name="memo" maxlength="280" data-counter="#memo-count">{{ form.memo if form }}</textarea>
+        <div class="hint">Shown on both sides of the transaction. <span id="memo-count" class="mono"></span></div>
+      </div>
+      <button class="btn" type="submit" data-confirm="Send this transfer?">Send transfer</button>
+    </form>
+  </div>
+
+  <div class="card butter">
+    <h2>Before you send</h2>
+    <p>Check the recipient's account number carefully. Transfers from frozen or locked accounts will be declined.</p>
+  </div>
+</div>
+{% endblock %}

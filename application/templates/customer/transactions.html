@@ -1,0 +1,50 @@
+{% extends 'common/base.html' %} {% from 'common/_macros.html' import money, badge, user_text,
+empty with context %} {% block title %}Transactions{% endblock %} {% block content %}
+<div class="hero">
+  <div>
+    <span class="label">History</span>
+    <h1>Transactions</h1>
+  </div>
+</div>
+
+<form class="toolbar" method="get" action="{{ url_for('customer.transactions') }}">
+  <div class="field">
+    <label for="q">Search memo or reference</label>
+    <input id="q" name="q" type="search" value="{{ query or '' }}" />
+  </div>
+  <button class="btn lilac" type="submit">Search</button>
+  {% if query %}<a class="btn ghost" href="{{ url_for('customer.transactions') }}">Clear</a>{% endif %}
+</form>
+
+{% if transactions %}
+<div class="table-wrap">
+  <table id="tx-table">
+    <thead>
+      <tr>
+        <th>Ref</th>
+        <th>Date</th>
+        <th>Memo</th>
+        <th>Status</th>
+        <th class="num">Amount</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in transactions %}
+      <tr>
+        <td class="mono">#{{ t.id }}</td>
+        <td class="mono">{{ t.created_at }}</td>
+        <td>{{ user_text(t.memo) }}</td>
+        <td>{{ badge(t.status) }}</td>
+        <td class="num {{ 'neg' if t.amount < 0 else 'pos' }}">
+          {{ money(t.amount) }}
+        </td>
+        <td>
+          <a class="btn sm ghost" href="{{ url_for('customer.transaction', tx_id=t.id) }}">Details</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %} {{ empty('No transactions match.') }} {% endif %} {% endblock %}

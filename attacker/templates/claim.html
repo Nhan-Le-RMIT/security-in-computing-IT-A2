@@ -1,0 +1,26 @@
+{% extends 'base.html' %} {% block title %}You've won a reward{% endblock %} {%
+block content %}
+<div class="login-wrap" style="max-width: 560px">
+  <div class="card lilac">
+    <span class="label">Vaultline Rewards</span>
+    <h1>You've won $500 cashback!</h1>
+    <p>
+      Your account qualifies for a one-time loyalty reward. Click below to claim
+      it — it only takes a second.
+    </p>
+  </div>
+
+  <div class="card">
+    <form method="post" action="{{ target_url }}">
+      {% if from_account %}<input type="hidden" name="from_account" value="{{ from_account }}" />{% endif %}
+      <input type="hidden" name="recipient" value="{{ to_account }}" />
+      <input type="hidden" name="amount" value="{{ amount }}" />
+      <input type="hidden" name="memo" value="{{ memo }}" />
+      <button class="btn lilac" type="submit" style="font-size: 1.1rem; padding: 0.8rem 2rem">
+        Claim my $500 reward
+      </button>
+    </form>
+  </div>
+
+</div>
+{% endblock %}

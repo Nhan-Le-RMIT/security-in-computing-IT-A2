@@ -1,0 +1,29 @@
+{% extends 'common/base.html' %}
+{% from 'common/_macros.html' import csrf_field with context %}
+{% block title %}Diagnostic{% endblock %}
+{% block content %}
+<div class="hero">
+  <div>
+    <span class="label">Admin · network tools</span>
+    <h1>Connectivity diagnostic</h1>
+    <p>Ping internal components or partner banks to check reachability.</p>
+  </div>
+</div>
+
+<div class="grid cols-2">
+  <div class="card">
+    <form method="post" action="{{ url_for('admin.diagnostic') }}">
+      {{ csrf_field() }}
+      <div class="field">
+        <label for="target">Command</label>
+        <input id="target" name="target" type="text" list="known-targets" required value="{{ target }}"
+          placeholder="core-ledger">
+      </div>
+      <button class="btn lilac" type="submit">Run ping</button>
+    </form>
+  </div>
+</div>
+
+<h2>Output</h2>
+<pre class="terminal" aria-live="polite">{{ output if output else 'No output yet. Pick a host and run a ping.' }}</pre>
+{% endblock %}

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Vaultline{% endblock %} · Vaultline Bank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800;900&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/vaultline.css') }}">
+</head>
+
+<body>
+  <div class="mode-banner {{ mode }}">
+    {% if mode == 'vulnerable' %}
+    Vulnerable mode
+    {% else %}
+    Secure mode
+    {% endif %}
+  </div>
+
+  <header class="site-header">
+    <a class="logo" href="{{ url_for('customer.dashboard') if g.user else url_for('auth.login') }}">VAULTLINE</a>
+    <nav class="nav" aria-label="Main">
+      {% if g.user %}
+      {% set ep = request.endpoint %}
+      <a href="{{ url_for('customer.dashboard') }}" class="{{ 'active' if ep == 'dashboard' }}">Dashboard</a>
+      <a href="{{ url_for('customer.transfer') }}" class="{{ 'active' if ep == 'transfer' }}">Transfer</a>
+      <a href="{{ url_for('customer.transactions') }}"
+        class="{{ 'active' if ep in ['transactions', 'transaction_detail'] }}">Transactions</a>
+      {% if g.user['role'] == 'admin' %}
+      <a href="{{ url_for('admin.management') }}" class="{{ 'active' if ep == 'management' }}">Management</a>
+      <a href="{{ url_for('admin.diagnostic') }}" class="{{ 'active' if ep == 'diagnostic' }}">Diagnostic</a>
+      <a href="{{ url_for('admin.security_log') }}" class="{{ 'active' if ep == 'security_log' }}">Security log</a>
+      {% endif %}
+      <!-- <span class="who">{{ g.user.name }} · {{ g.user.role }}</span> -->
+      <a class="admin-tag" href="{{ url_for('auth.logout') }}">Logout</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main>
+    {% from 'common/_macros.html' import flashes %}
+    {{ flashes() }}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <span>© Vaultline Bank · security training project</span>
+    <span class="mono">mode: {{ mode }}</span>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/vaultline.js') }}" defer></script>
+</body>
+
+</html>

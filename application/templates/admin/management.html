@@ -1,0 +1,60 @@
+{% extends 'common/base.html' %} {% from 'common/_macros.html' import money, badge,
+csrf_field, user_text with context%} {% block title %}Management{% endblock %} {% block
+content %}
+<div class="hero">
+  <div>
+    <span class="label">Admin</span>
+    <h1>Account management</h1>
+  </div>
+</div>
+
+<div class="toolbar">
+  <div class="field">
+    <label for="filter">Filter customers</label>
+    <input id="filter" type="search" data-filter-table="#customers-table" placeholder="Name, email, status..." />
+  </div>
+</div>
+
+<div class="table-wrap">
+  <table id="customers-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Customer</th>
+        <th>Account</th>
+        <th>Status</th>
+        <th class="num">Balance</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in customers %}
+      <tr>
+        <td class="mono">#{{ c.id }}</td>
+        <td>
+          <strong>{{ user_text(c.username) }}</strong><br /><span class="mono">{{ c.email }}</span>
+        </td>
+        <td class="mono">{{ c.account_number }}</td>
+        <td>{{ badge(c.account_status) }}</td>
+        <td class="num">{{ money(c.account_balance) }}</td>
+        <td>
+          <form class="inline-form" method="post" action="{{ url_for('admin.management') }}">
+            {{ csrf_field() }}
+            <input type="hidden" name="customer_id" value="{{ c.id }}" />
+            <div class="btn-row">
+              {% if c.account_status != 'frozen' %}<button class="btn sm butter" name="action" value="frozen"
+                data-confirm="Freeze {{ c.username }}?">
+                Freeze</button>{% endif %} {% if c.account_status != 'locked' %}<button class="btn sm rose"
+                name="action" value="locked" data-confirm="Lock {{ c.username }}?">
+                Lock</button>{% endif %} {% if c.account_status != 'active' %}<button class="btn sm" name="action"
+                value="unlock">
+                Unlock</button>{% endif %}
+            </div>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

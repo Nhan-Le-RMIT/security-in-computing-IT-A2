@@ -1,0 +1,84 @@
+{% extends 'common/base.html' %}
+{% from 'common/_macros.html' import money, badge, user_text, empty with context%}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="hero">
+  <div>
+    <span class="label">Account overview</span>
+    <h1>Hi, {{ user.username.split('@')[0] | capitalize }}.</h1>
+  </div>
+  <div class="btn-row">
+    <!-- <a class="btn lilac" href="{{ url_for('customer.transfer') }}">New transfer</a> -->
+    <!-- <a class="btn ghost" href="{{ url_for('customer.transactions') }}">All transactions</a> -->
+  </div>
+</div>
+
+<div class="grid cols-3">
+  <div class="card mint">
+    <span class="label">Total balance</span>
+    <div class="stat">{{ money(account.account_balance) }}</div>
+  </div>
+  <div class="card sky">
+    <span class="label">Accounts</span>
+    <div class="stat">{{ accounts|length }}</div>
+  </div>
+  <div class="card peach">
+    <span class="label">Customer ID</span>
+    <div class="stat mono">#{{ account.user_id }}</div>
+  </div>
+</div>
+
+<h2>Accounts</h2>
+{% if accounts %}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Account</th>
+        <th>Type</th>
+        <th>Status</th>
+        <th class="num">Balance</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="mono">{{ account.number }}</td>
+        <td>{{ account.type }}</td>
+        <td>{{ badge(account.status) }}</td>
+        <td class="num">{{ money(account.account_balance) }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{% else %}
+{{ empty('No accounts yet.') }}
+{% endif %}
+
+<h2>Recent activity</h2>
+{% if recent %}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Description</th>
+        <th class="num">Amount</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in recent %}
+      <tr>
+        <td class="mono">{{ t.date }}</td>
+        <td>{{ user_text(t.memo) }}</td>
+        <td class="num {{ 'neg' if t.amount < 0 else 'pos' }}">{{ money(t.amount) }}</td>
+        <td><a class="btn sm ghost" href="{{ url_for('customer.transaction', tx_id=t.id) }}">View</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+{{ empty('No transactions yet.') }}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,33 @@
+{# Shared macros. #}
+
+{% macro money(amount) -%}
+{{ ("{:,.%df}" % currency.decimals).format(amount) }}{{ currency.symbol }}
+{%- endmacro %}
+
+{% macro badge(value) -%}
+<span class="badge {{ value|lower }}">{{ value }}</span>
+{%- endmacro %}
+
+{# Hidden CSRF field. Renders only when the back-end supplies csrf_token. #}
+{% macro csrf_field() -%}
+{% if csrf_token %}<input type="hidden" name="csrf_token" value="{{ csrf_token }}">{% endif %}
+{%- endmacro %}
+
+{# Single place where user-supplied free text (memos, log details, usernames) is rendered.
+Currently always auto-escaped. Mode-specific behaviour belongs here, in one spot. #}
+{% macro user_text(value) -%}
+{{ value }}
+{%- endmacro %}
+
+{% macro flashes() -%}
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for category, message in messages %}
+<div class="alert {{ category if category in ['error','success','info','warning'] else 'info' }}" role="status">{{
+  message }}</div>
+{% endfor %}
+{% endwith %}
+{%- endmacro %}
+
+{% macro empty(text) -%}
+<div class="card empty">{{ text }}</div>
+{%- endmacro %}

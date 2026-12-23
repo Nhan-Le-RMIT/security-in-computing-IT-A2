@@ -1,0 +1,59 @@
+{% extends 'common/base.html' %}
+{% from 'common/_macros.html' import badge, user_text, empty with context%}
+{% block title %}Security log{% endblock %}
+{% block content %}
+<div class="hero">
+  <div>
+    <span class="label">Admin · audit trail</span>
+    <h1>Security log</h1>
+  </div>
+</div>
+
+<form class="toolbar" method="get" action="{{ url_for('admin.security_log') }}">
+  <div class="field">
+    <label for="severity">Severity</label>
+    <select id="severity" name="severity">
+      <option value="">All</option>
+      {% for s in ['info', 'warning', 'high', 'critical'] %}
+      <option value="{{ s }}" {{ 'selected' if severity==s }}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="log-filter">Quick filter</label>
+    <input id="log-filter" type="search" data-filter-table="#log-table" placeholder="Actor, IP, event...">
+  </div>
+  <button class="btn lilac" type="submit">Apply</button>
+</form>
+
+{% if events %}
+<div class="table-wrap">
+  <table id="log-table">
+    <thead>
+      <tr>
+        <th>Time</th>
+        <th>Severity</th>
+        <th>Actor</th>
+        <th>IP</th>
+        <th>Event</th>
+        <th>Detail</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in events %}
+      <tr>
+        <td class="mono">{{ e.ts }}</td>
+        <td>{{ badge(e.severity) }}</td>
+        <td>{{ user_text(e.actor) }}</td>
+        <td class="mono">{{ e.ip }}</td>
+        <td>{{ e.event }}</td>
+        <td>{{ user_text(e.detail) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+{{ empty('No log entries.') }}
+{% endif %}
+{% endblock %}
