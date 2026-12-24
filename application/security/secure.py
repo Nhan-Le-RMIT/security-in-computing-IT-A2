@@ -138,6 +138,7 @@ def record_login_attempt(db, username, ok):
 def start_session(user):
     session.clear()  # new session on login
     session["user_id"] = user["id"]
+    session["role"] = user["role"]
     session.permanent = (
         True  # expires after PERMANENT_SESSION_LIFETIME of inactivity
     )

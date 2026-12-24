@@ -78,6 +78,7 @@ def record_login_attempt(db, username, ok):
 def start_session(user):
     session.clear()
     session["user_id"] = user["id"]
+    session["role"] = user["role"]
 
 
 # RECORD ACCESS

@@ -31,7 +31,7 @@ def require_admin():
         abort(403)  # Forbidden: logged in, but not an admin
 
 
-@admin_bp.route("/customers", methods=["GET", "POST"])
+@admin_bp.route("/management", methods=["GET", "POST"])
 def management():
     db = get_db()
 
@@ -66,7 +66,7 @@ def management():
     return render_template("admin/management.html", customers=customers)
 
 
-@admin_bp.route("/ping", methods=["GET", "POST"])
+@admin_bp.route("/diagnostic", methods=["GET", "POST"])
 def diagnostic():
     target, output = "127.0.0.1", ""
     if request.method == "POST":

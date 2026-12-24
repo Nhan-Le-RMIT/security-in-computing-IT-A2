@@ -17,7 +17,7 @@ MAX_CENTS = 10**12  # keeps totals inside what SQLite can store exactly
 
 def to_cents(text):
     try:
-        cents = Decimal(text) * 100
+        cents = Decimal(text) * 1
         if cents != cents.to_integral_value() or abs(cents) > MAX_CENTS:
             return None
         return int(cents)

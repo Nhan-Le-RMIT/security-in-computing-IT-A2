@@ -89,8 +89,8 @@ USERS = [
         759_700,
     ),
     (
-        "Root",
-        "root@vaultline.test",
+        "Admin",
+        "admin@vaultline.test",
         "demo",
         "admin",
         "active",

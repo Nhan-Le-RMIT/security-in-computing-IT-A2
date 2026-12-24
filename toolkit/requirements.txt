@@ -1,3 +1,7 @@
-# Only for the attack toolkit (run on your own computer, not inside Docker)
-requests==2.34.2
-playwright==1.63.0
+requests
+pyfiglet
+bs4
+rich
+argparse
+console-menu
+PyJWT

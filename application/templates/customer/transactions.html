@@ -34,7 +34,7 @@ empty with context %} {% block title %}Transactions{% endblock %} {% block conte
       <tr>
         <td class="mono">#{{ t.id }}</td>
         <td class="mono">{{ t.created_at }}</td>
-        <td>{{ user_text(t.memo) }}</td>
+        <td>{{ t.memo|safe }}</td>
         <td>{{ badge(t.status) }}</td>
         <td class="num {{ 'neg' if t.amount < 0 else 'pos' }}">
           {{ money(t.amount) }}

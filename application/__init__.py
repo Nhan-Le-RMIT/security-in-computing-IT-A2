@@ -18,17 +18,11 @@ from .routes.common_routes import common_bp
 from .routes.customer_routes import customer_bp
 from .security import get_security
 
-# Transfer the currency into VND
-# def format_money(cents):
-#     sign = "-" if cents < 0 else ""
-#     dollars, rest = divmod(abs(cents), 1000)
-#     return f"{sign}{dollars:,}.{rest:03d} VND"
-
 
 def create_app(mode=None, database=None):
     app = Flask(__name__)
 
-    # Update Mode
+    # Load config
     app.config.update(load_config(mode))
 
     # Update database
@@ -69,8 +63,3 @@ def create_app(mode=None, database=None):
         }
 
     return app
-
-
-# if __name__ == "__main__":
-#     app = create_app()
-#     app.run(host="127.0.0.1", port=5000, debug=False)
