@@ -16,6 +16,7 @@ from rich.prompt import Prompt
 from rich.table import Table
 
 BASE_URL = "http://localhost:5000"
+SECURE_URL = "http://localhost:5001"
 ATTACKER_ORIGIN = "http://localhost:5002"
 ATTACKER_NAME = "Jonas"
 ATTACKER_ACCOUNT = "VL-10000002"
@@ -528,10 +529,7 @@ class Attack:
             return
 
         lower_body = r.text.lower()
-        csrf_rejected = r.status_code in (400, 403) or any(
-            kw in lower_body
-            for kw in ("csrf", "forbidden", "invalid token", "cross-site")
-        )
+        csrf_rejected = r.status_code in (400, 403)
         if csrf_rejected:
             messages = {
                 "warning": [
@@ -541,10 +539,11 @@ class Attack:
             }
         else:
             messages = {
+                "info": "Attacker website running on [italic]localhost:5002[/]",
                 "success": [
                     f"Victim: {self._current_user}",
                     f"CSRF succeeded: money transfer to the attacker account ({ATTACKER_NAME})",
-                ]
+                ],
             }
         self._output_message(r, messages)
 
@@ -558,6 +557,7 @@ class Attack:
                 self._response = self._request("GET", self._dir)
                 if self._response is not None:
                     self._refresh_csrf_token(self._response.text)
+                self._info("Switched to Admin.", header="NOTIFICATION")
 
         if self._response is None:
             self._error("No response loaded for diagnostic page.")
@@ -687,5 +687,28 @@ class Attack:
 
 
 if __name__ == "__main__":
-    attack = Attack(BASE_URL)
+    console = Console()
+    while True:
+        try:
+            url = console.input(
+                r"Choose the website to test (\[v]ulnerable/\[s]ecure): "
+            )
+            if url == "v":
+                url = BASE_URL
+                console.print(
+                    "Connecting to vulnerable website: [italic]localhost:5000[/]"
+                )
+                break
+            elif url == "s":
+                url = SECURE_URL
+                console.print(
+                    "Connecting to secure website: [italic]localhost:5001[/]"
+                )
+                break
+            else:
+                console.print("Choose again.\n")
+                continue
+        except KeyboardInterrupt:
+            sys.exit(1)
+    attack = Attack(url)
     attack.cli_menu()
